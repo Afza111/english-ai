@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<!-- Speak English | Version 1.1 -->
+<!-- Speak English | Version 1.2 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11131a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 <title>Speak English</title>
 <style>
 :root{--bg:#11131a;--s1:#191c26;--s2:#222633;--line:#2c3142;--tx:#eceef6;--mu:#8b91a7;--ac:#7c8cff;--ok:#5ad1a5;--warn:#f0b35a;--bad:#ef6b6b}
@@ -295,7 +297,7 @@ $("modeb").onclick=()=>{
 };
 $("menu").onclick=()=>{
   const items=[["chal","Daily challenge"],["words","My words ("+S.words.length+")"],["mist","Mistake notebook ("+S.mist.length+")"],["report","Session report"],["settings","Settings"],["backup","Backup and restore"],["help","How to use"],["key","Change API key"],["clear","Clear this chat"]];
-  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+i[1]+"</button>").join("")+'<p style="margin-top:auto">Version 1.1</p>';
+  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+i[1]+"</button>").join("")+'<p style="margin-top:auto">Version 1.2</p>';
   $("drawer").style.display="flex";
 };
 $("drawer").onclick=e=>{if(e.target.id==="drawer")$("drawer").style.display="none";else go(e);};
@@ -378,6 +380,7 @@ function introEnd(){const first=!S.intro;$("intro").style.display="none";S.intro
 $("inext").onclick=()=>{si<SL.length-1?introAt(si+1):introEnd();};
 $("iskip").onclick=introEnd;
 
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 speechSynthesis.getVoices();
 syncLive();render();
 if(!S.intro)introAt(0);
