@@ -2,128 +2,254 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11131a">
 <title>Speak English</title>
 <style>
-  :root { --bg:#14181f; --panel:#1d232d; --me:#2f6f5e; --ai:#262e3a; --text:#eef1f5; --muted:#8c97a8; --accent:#f2b84b; }
-  * { box-sizing:border-box; }
-  html,body { height:100%; margin:0; }
-  body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; display:flex; flex-direction:column; }
-  header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:var(--panel); }
-  header h1 { font-size:18px; margin:0; }
-  header button { background:none; border:1px solid var(--muted); color:var(--muted); border-radius:8px; padding:6px 10px; }
-  #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
-  .msg { max-width:85%; padding:10px 14px; border-radius:14px; line-height:1.45; white-space:pre-wrap; }
-  .me { align-self:flex-end; background:var(--me); }
-  .ai { align-self:flex-start; background:var(--ai); }
-  .sys { align-self:center; color:var(--muted); font-size:13px; text-align:center; }
-  footer { padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); background:var(--panel); display:flex; flex-direction:column; gap:8px; }
-  #status { text-align:center; color:var(--muted); font-size:13px; min-height:18px; }
-  #mic { width:76px; height:76px; border-radius:50%; border:none; background:var(--accent); color:#14181f; font-size:30px; align-self:center; }
-  #mic.on { background:#e5534b; color:#fff; }
-  .row { display:flex; gap:8px; }
-  #txt { flex:1; background:var(--bg); color:var(--text); border:1px solid #333c4a; border-radius:10px; padding:10px; font-size:16px; }
-  #send { background:var(--me); color:#fff; border:none; border-radius:10px; padding:0 16px; }
-  #keybox { position:fixed; inset:0; background:var(--bg); display:none; flex-direction:column; justify-content:center; gap:12px; padding:24px; }
-  #keybox input { background:var(--panel); color:var(--text); border:1px solid #333c4a; border-radius:10px; padding:12px; font-size:16px; }
-  #keybox button { background:var(--accent); border:none; border-radius:10px; padding:12px; font-size:16px; }
+:root{--bg:#11131a;--s1:#191c26;--s2:#222633;--line:#2c3142;--tx:#eceef6;--mu:#8b91a7;--ac:#7c8cff;--ok:#5ad1a5;--warn:#f0b35a;--bad:#ef6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+.ib{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--s1);border:1px solid var(--line);color:var(--mu);border-radius:20px;padding:7px 14px;font-size:14px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#10132a;font-weight:600}
+#chat{flex:1;overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;font-size:16px}
+.me{align-self:flex-end;background:var(--ac);color:#10132a;border-bottom-right-radius:5px}
+.ai{align-self:flex-start;background:var(--s2);border-bottom-left-radius:5px}
+.corr{align-self:flex-end;max-width:86%;border-left:3px solid var(--ok);background:var(--s1);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.4}
+.corr b{color:var(--ok)}.corr em{display:block;color:var(--warn);font-style:normal;margin-top:4px}
+.bar{align-self:flex-start;display:flex;gap:6px;margin-top:-3px}
+.bar button{background:none;border:1px solid var(--line);color:var(--mu);border-radius:12px;padding:3px 11px;font-size:13px}
+.hi{align-self:flex-start;max-width:86%;background:var(--s1);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--warn);line-height:1.45;white-space:pre-wrap}
+.hint{margin:auto;text-align:center;color:var(--mu);font-size:14px;max-width:260px;line-height:1.5}
+footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#status{text-align:center;color:var(--mu);font-size:13px;min-height:18px}
+.ctl{display:flex;align-items:center;justify-content:space-between}
+.pill{background:var(--s2);border:1px solid var(--line);color:var(--mu);border-radius:20px;padding:9px 14px;font-size:13px;min-width:92px}
+.pill.on{border-color:var(--ok);color:var(--ok)}
+#mic{width:78px;height:78px;border-radius:50%;border:none;background:var(--ac);color:#10132a;font-size:15px;font-weight:700}
+#mic.on{background:var(--bad);color:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,107,107,.55)}100%{box-shadow:0 0 0 22px rgba(239,107,107,0)}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
+.row{display:flex;gap:8px}
+#txt{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
+#send{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.ov{position:fixed;inset:0;background:rgba(8,9,14,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:18px}
+.card label{font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:6px}
+.card select,.card input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+.btn{background:var(--ac);color:#10132a;border:none;border-radius:10px;padding:11px;font-weight:650}
+.btn.g{background:var(--s2);color:var(--tx);border:1px solid var(--line);font-weight:500}
 </style>
 </head>
 <body>
-<header><h1>Speak English</h1><button id="reset">Change key</button></header>
-<div id="chat"><div class="msg sys">Mic dabao aur English me bolo. AI jawab dega aur galtiyan sudharega.</div></div>
+<header><h1>Speak English</h1><button class="ib" id="gear">Settings</button></header>
+<div id="chips"></div>
+<div id="chat"></div>
 <footer>
   <div id="status"></div>
-  <button id="mic" aria-label="Speak">🎤</button>
+  <div class="ctl">
+    <button class="pill" id="hf">Hands-free: off</button>
+    <button id="mic" aria-label="Speak">Bolo</button>
+    <button class="pill" id="stop">Chup karo</button>
+  </div>
   <div class="row"><input id="txt" placeholder="Ya yahan type karo"><button id="send">Send</button></div>
 </footer>
-<div id="keybox">
+
+<div class="ov" id="keybox"><div class="card">
   <h2>Gemini API key daalo</h2>
-  <input id="keyin" placeholder="AIza..." autocomplete="off">
-  <button id="savekey">Save</button>
-</div>
+  <input type="text" id="keyin" placeholder="Key yahan paste karo" autocomplete="off">
+  <button class="btn" id="savekey">Save</button>
+</div></div>
+
+<div class="ov" id="sheet"><div class="card">
+  <h2>Settings</h2>
+  <label>Voice<select id="voice"></select></label>
+  <label>Bolne ki speed: <span id="rv"></span><input type="range" id="rate" min="0.6" max="1.3" step="0.05"></label>
+  <button class="btn g" id="test">Voice test karo</button>
+  <button class="btn g" id="clear">Is mode ki chat saaf karo</button>
+  <button class="btn g" id="chkey">API key badlo</button>
+  <button class="btn" id="close">Done</button>
+</div></div>
+
 <script>
-const SYSTEM = "You are a friendly English speaking partner for a learner. Reply in simple, natural English in 1-3 short sentences and always end with a question to keep the conversation going. If the learner made a grammar mistake, first say the corrected sentence briefly, then continue the chat. Do not use emojis or markdown.";
-const MODELS = ["gemini-flash-latest","gemini-flash-lite-latest","gemini-2.5-flash"];
-const $ = id => document.getElementById(id);
-let history = [];
-let key = "";
-try { key = localStorage.getItem("gkey") || ""; } catch(e) {}
+const $=id=>document.getElementById(id);
+const MODES={free:{n:"Free chat",p:"A casual, friendly conversation partner. Talk about daily life, hobbies and plans."},interview:{n:"Interview",p:"You are a job interviewer. Ask one interview question at a time and react to the answers."},shopping:{n:"Shopping",p:"You are a shop assistant in a clothing store. The learner is the customer."},travel:{n:"Travel",p:"You are airport and hotel staff helping a traveller. Play whichever role fits the situation."},doctor:{n:"Doctor",p:"You are a kind doctor. The learner is the patient. Keep the language simple."}};
+const BASE='You are a friendly English speaking coach for a Hindi-speaking learner. Reply ONLY as JSON: {"reply":string,"correction":string,"tip_hi":string}. reply: natural simple English, max 2-3 short sentences, stay in your role, end with a question. correction: if the learner\'s last message had a grammar or word mistake, the corrected sentence, otherwise an empty string. tip_hi: if correction is not empty, a one-line explanation in Hinglish (Roman Hindi), otherwise an empty string. No emojis or markdown. Remember the whole earlier conversation and continue it naturally.';
+const START="Start the conversation: greet me briefly in your role and ask your first question.";
+const MODELS=["gemini-flash-latest","gemini-flash-lite-latest","gemini-2.5-flash"];
+let S={mode:"free",chats:{},voice:"",rate:0.95,hf:false},key="",busy=false,speaking=false,listening=false,manualStop=false,tok=0,rec=null;
+try{key=localStorage.getItem("gkey")||"";const s=JSON.parse(localStorage.getItem("state")||"null");if(s)S={...S,...s};}catch(e){}
+const save=()=>{try{localStorage.setItem("state",JSON.stringify(S))}catch(e){}};
+const chat=()=>S.chats[S.mode]||(S.chats[S.mode]=[]);
+const setStatus=t=>$("status").textContent=t;
 
-function showKey() { $("keybox").style.display = "flex"; }
-if (!key) showKey();
-$("savekey").onclick = () => {
-  key = $("keyin").value.trim();
-  if (!key) return;
-  try { localStorage.setItem("gkey", key); } catch(e) {}
-  $("keybox").style.display = "none";
-};
-$("reset").onclick = showKey;
-
-function add(text, cls) {
-  const d = document.createElement("div");
-  d.className = "msg " + cls; d.textContent = text;
-  $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight;
+async function gem(contents,system,json){
+  let err="Error";
+  for(let round=0;round<2;round++){
+    for(const m of MODELS){
+      const body={systemInstruction:{parts:[{text:system}]},contents};
+      if(json)body.generationConfig={responseMimeType:"application/json"};
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","X-goog-api-key":key},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(r.ok)return d.candidates[0].content.parts.map(p=>p.text||"").join("");
+      err=d.error?.message||"Error";
+      if(![503,429,404].includes(r.status))throw new Error(err);
+    }
+    setStatus("Server busy, dobara try kar raha hai...");
+    await new Promise(f=>setTimeout(f,2500));
+  }
+  throw new Error(err);
 }
 
-function speak(text) {
+function ctx(){
+  let a=chat().map(m=>({role:m.role,parts:[{text:m.text}]})).slice(-30);
+  while(a.length&&a[0].role!=="user")a.shift();
+  return a;
+}
+
+async function send(text,hidden){
+  if(!key)return showKey();
+  if(busy)return;
+  busy=true;stopListen();
+  const c=chat();
+  c.push({role:"user",text,hidden:!!hidden});
+  render();setStatus("Soch raha hai...");
+  let reply="";
+  try{
+    const raw=await gem(ctx(),BASE+" Your role: "+MODES[S.mode].p,true);
+    let o;
+    try{o=JSON.parse(raw.replace(/```json|```/g,"").trim())}catch(e){o={reply:raw,correction:"",tip_hi:""}}
+    const u=c[c.length-1];
+    if(o.correction&&!hidden){u.corr=o.correction;u.tip=o.tip_hi||"";}
+    reply=o.reply||"";
+    c.push({role:"model",text:reply});
+    setStatus("");
+  }catch(e){c.pop();setStatus("Error: "+e.message);}
+  save();render();busy=false;
+  if(reply)speak(reply);
+}
+
+function add(el,cls,text){const d=document.createElement("div");d.className=cls==="hi"||cls==="corr"?cls:"msg "+cls;d.textContent=text;el.appendChild(d);return d;}
+
+function render(){
+  const el=$("chat");el.innerHTML="";
+  const c=chat();
+  if(!c.filter(m=>!m.hidden).length&&!c.length)add(el,"hint","Mic dabao aur English me bolo. Jawab ke saath galti sudhaar bhi milega.").className="hint";
+  c.forEach(m=>{
+    if(m.hidden)return;
+    if(m.role==="user"){
+      add(el,"me",m.text);
+      if(m.corr){
+        const d=document.createElement("div");d.className="corr";
+        const b=document.createElement("b");b.textContent="Sahi: ";
+        const s=document.createElement("span");s.textContent=m.corr;
+        d.append(b,s);
+        if(m.tip){const e=document.createElement("em");e.textContent=m.tip;d.append(e);}
+        el.appendChild(d);
+      }
+    }else{
+      add(el,"ai",m.text);
+      const bar=document.createElement("div");bar.className="bar";
+      const b1=document.createElement("button");b1.textContent="Suno";b1.onclick=()=>speak(m.text);
+      const b2=document.createElement("button");b2.textContent="Hindi me";
+      b2.onclick=async()=>{
+        if(!m.hi){
+          setStatus("Hindi me bana raha hai...");
+          try{m.hi=await gem([{role:"user",parts:[{text:"Explain this English message in simple Hinglish (Roman Hindi), 1-2 lines, no markdown: "+m.text}]}],"You are a helpful English teacher.",false);save();}
+          catch(e){setStatus("Error: "+e.message);return;}
+          setStatus("");
+        }
+        render();
+      };
+      bar.append(b1,b2);el.appendChild(bar);
+      if(m.hi)add(el,"hi",m.hi);
+    }
+  });
+  el.scrollTop=el.scrollHeight;
+}
+
+function chips(){
+  const el=$("chips");el.innerHTML="";
+  for(const k in MODES){
+    const b=document.createElement("button");b.className="chip"+(k===S.mode?" on":"");b.textContent=MODES[k].n;
+    b.onclick=()=>{if(busy)return;stopListen();speechSynthesis.cancel();tok++;S.mode=k;save();chips();render();begin();};
+    el.appendChild(b);
+  }
+}
+function begin(){if(key&&!chat().length)send(START,true);}
+
+function speak(t){
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = 0.95;
+  const my=++tok;
+  const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=S.rate;
+  const v=speechSynthesis.getVoices().find(v=>v.name===S.voice);if(v)u.voice=v;
+  speaking=true;
+  u.onend=u.onerror=()=>{if(my!==tok)return;speaking=false;if(S.hf&&!busy)setTimeout(startListen,400);};
   speechSynthesis.speak(u);
 }
 
-async function ask(text) {
-  if (!key) return showKey();
-  add(text, "me");
-  history.push({ role:"user", parts:[{ text }] });
-  $("status").textContent = "Soch raha hai...";
-  try {
-    let data = null, lastErr = "Error";
-    for (let round = 0; round < 2 && !data; round++) {
-      for (const m of MODELS) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method:"POST", headers:{ "Content-Type":"application/json", "X-goog-api-key":key },
-          body: JSON.stringify({ systemInstruction:{ parts:[{ text:SYSTEM }] }, contents:history })
-        });
-        const d = await r.json();
-        if (r.ok) { data = d; break; }
-        lastErr = d.error?.message || "Error";
-        if (r.status !== 503 && r.status !== 429 && r.status !== 404) throw new Error(lastErr);
-      }
-      if (!data) { $("status").textContent = "Server busy, dobara try kar raha hai..."; await new Promise(f => setTimeout(f, 2500)); }
-    }
-    if (!data) throw new Error(lastErr);
-    const reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
-    history.push({ role:"model", parts:[{ text:reply }] });
-    add(reply, "ai"); speak(reply);
-    $("status").textContent = "";
-  } catch (e) {
-    history.pop();
-    $("status").textContent = "Error: " + e.message;
-  }
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function startListen(){
+  if(!SR){setStatus("Is browser me mic support nahi. Chrome use karo.");return;}
+  if(listening||busy||speaking)return;
+  manualStop=false;
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;
+  let final="";
+  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;final=t;setStatus("Sun raha hu: "+t);};
+  rec.onend=()=>{
+    listening=false;$("mic").classList.remove("on");
+    if(final.trim()){setStatus("");send(final.trim());}
+    else if(S.hf&&!busy&&!speaking&&!manualStop)setTimeout(startListen,500);
+    else if(!busy)setStatus("");
+  };
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){S.hf=false;syncHf();setStatus("Mic ki permission allow karo.");}};
+  listening=true;$("mic").classList.add("on");setStatus("Sun raha hu...");
+  try{rec.start()}catch(e){listening=false;$("mic").classList.remove("on");}
 }
+function stopListen(){manualStop=true;if(rec&&listening){try{rec.stop()}catch(e){}}}
 
-$("send").onclick = () => { const t = $("txt").value.trim(); if (t) { $("txt").value = ""; ask(t); } };
-$("txt").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
-
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false;
-if (!SR) { $("mic").style.opacity = .4; }
-else {
-  rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
-  rec.continuous = false;
-  let heard = "";
-  rec.onresult = e => { heard = Array.from(e.results).map(r => r[0].transcript).join(" ").trim(); };
-  rec.onend = () => { listening = false; if (heard) { const t = heard; heard = ""; ask(t); } $("mic").classList.remove("on"); if ($("status").textContent === "Sun raha hu...") $("status").textContent = ""; };
-  rec.onerror = e => { $("status").textContent = "Mic error: " + e.error; };
-}
-$("mic").onclick = () => {
-  if (!rec) { $("status").textContent = "Is browser me mic support nahi. Chrome use karo."; return; }
-  speechSynthesis.cancel();
-  if (listening) { rec.stop(); return; }
-  listening = true; $("mic").classList.add("on"); $("status").textContent = "Sun raha hu..."; rec.start();
+$("mic").onclick=()=>{
+  if(listening){stopListen();return;}
+  speechSynthesis.cancel();tok++;speaking=false;startListen();
 };
+$("stop").onclick=()=>{speechSynthesis.cancel();tok++;speaking=false;stopListen();};
+function syncHf(){$("hf").classList.toggle("on",S.hf);$("hf").textContent="Hands-free: "+(S.hf?"on":"off");save();}
+$("hf").onclick=()=>{S.hf=!S.hf;syncHf();if(S.hf)startListen();else stopListen();};
+
+$("send").onclick=()=>{const t=$("txt").value.trim();if(t){$("txt").value="";send(t);}};
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")$("send").click();});
+
+function showKey(){$("sheet").style.display="none";$("keybox").style.display="flex";}
+$("savekey").onclick=()=>{
+  const k=$("keyin").value.trim();if(!k)return;
+  key=k;try{localStorage.setItem("gkey",key)}catch(e){}
+  $("keyin").value="";$("keybox").style.display="none";begin();
+};
+
+function voices(){
+  const sel=$("voice");sel.innerHTML="";sel.add(new Option("Default",""));
+  speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")).forEach(v=>sel.add(new Option(v.name+" ("+v.lang+")",v.name)));
+  sel.value=S.voice;
+}
+speechSynthesis.onvoiceschanged=voices;
+$("gear").onclick=()=>{voices();$("rate").value=S.rate;$("rv").textContent=S.rate;$("sheet").style.display="flex";};
+$("voice").onchange=e=>{S.voice=e.target.value;save();};
+$("rate").oninput=e=>{S.rate=parseFloat(e.target.value);$("rv").textContent=S.rate;save();};
+$("test").onclick=()=>speak("Hello! This is how I will sound. Let us practice English together.");
+$("clear").onclick=()=>{S.chats[S.mode]=[];save();$("sheet").style.display="none";render();begin();};
+$("chkey").onclick=showKey;
+$("close").onclick=()=>$("sheet").style.display="none";
+
+syncHf();chips();render();
+if(!key)showKey();else begin();
 </script>
 </body>
 </html>
