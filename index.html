@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Speak English | Version 1.2 -->
+<!-- Speak English | Version 1.3 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -58,12 +58,18 @@ footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px ca
 .item{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px;line-height:1.45}
 .item s{color:var(--bad)}.item .r{color:var(--ok)}.item .t{color:var(--warn);font-size:13px}
 .mini{background:none;border:1px solid var(--line);color:var(--mu);border-radius:10px;padding:2px 9px;font-size:12px;margin-left:6px}
+.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.rb .i{width:22px;height:22px;vertical-align:middle}.hb .i{width:22px;height:22px;vertical-align:middle}
+.bar .i{width:14px;height:14px;vertical-align:-2px}
+#streak .i{width:16px;height:16px;vertical-align:-3px}
+.mi{display:flex;align-items:center;gap:12px}.mi .i{color:var(--ac)}
+.lg{width:36px;height:36px;border-radius:10px}
 </style>
 </head>
 <body>
 <header>
   <button class="hb" id="menu" aria-label="Menu">&#9776;</button>
-  <div class="tt"><b>Speak English</b><span id="sub"></span></div>
+  <img class="lg" src="icon-192.png" alt=""><div class="tt"><b>Speak English</b><span id="sub"></span></div>
   <div id="streak"></div>
 </header>
 <div id="chat"></div>
@@ -84,19 +90,22 @@ footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px ca
 
 <script>
 const $=id=>document.getElementById(id);
+const ICONS={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',live:'<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',spk:'<path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+const ic=n=>'<svg class="i" viewBox="0 0 24 24">'+ICONS[n]+'</svg>';
+const MI={chal:"target",words:"book",mist:"pen",report:"chart",settings:"sliders",backup:"save",help:"info",key:"key",clear:"trash"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ROM=" This is adult romantic role-play with a fictional character, used to practise English. Keep it romantic, playful and flirty but never sexually explicit. Respect consent and boundaries. If the learner pushes toward explicit content, playfully steer back to the scene and keep practising English.";
 const MODES={
-free:{g:"Everyday",n:"Free chat",p:"A casual, friendly conversation partner. Talk about daily life, hobbies and plans."},
-interview:{g:"Everyday",n:"Job interview",p:"You are a job interviewer. Ask one interview question at a time and react to the answers."},
-shopping:{g:"Everyday",n:"Shopping",p:"You are a shop assistant in a clothing store. The learner is the customer."},
-travel:{g:"Everyday",n:"Travel",p:"You are airport and hotel staff helping a traveller. Play whichever role fits the situation."},
-doctor:{g:"Everyday",n:"Doctor visit",p:"You are a kind doctor. The learner is the patient. Keep the language simple."},
-coffee:{g:"Romantic (18+)",n:"First date / coffee",adult:1,p:"You are on a first coffee date with the learner. Light flirting, compliments, and planning to meet again."+ROM},
-night:{g:"Romantic (18+)",n:"Late-night talk",adult:1,p:"You are the learner's partner in a relaxed, intimate late-night conversation about feelings, dreams and personal thoughts."+ROM},
-bold:{g:"Romantic (18+)",n:"Bold and playful",adult:1,p:"You are a confident, playful person attracted to the learner. Show attraction with direct, teasing expressions while making consent and comfort clear."+ROM},
-patch:{g:"Romantic (18+)",n:"Patch-up talk",adult:1,p:"You are the learner's partner after an argument or misunderstanding. Help them express their feelings clearly and make up."+ROM},
-repeat:{g:"Pronunciation",n:"Repeat after me",p:""}
+free:{g:"Everyday",e:"💬",n:"Free chat",p:"A casual, friendly conversation partner. Talk about daily life, hobbies and plans."},
+interview:{g:"Everyday",e:"💼",n:"Job interview",p:"You are a job interviewer. Ask one interview question at a time and react to the answers."},
+shopping:{g:"Everyday",e:"🛍️",n:"Shopping",p:"You are a shop assistant in a clothing store. The learner is the customer."},
+travel:{g:"Everyday",e:"✈️",n:"Travel",p:"You are airport and hotel staff helping a traveller. Play whichever role fits the situation."},
+doctor:{g:"Everyday",e:"🩺",n:"Doctor visit",p:"You are a kind doctor. The learner is the patient. Keep the language simple."},
+coffee:{g:"Romantic (18+)",e:"☕",n:"First date / coffee",adult:1,p:"You are on a first coffee date with the learner. Light flirting, compliments, and planning to meet again."+ROM},
+night:{g:"Romantic (18+)",e:"🌙",n:"Late-night talk",adult:1,p:"You are the learner's partner in a relaxed, intimate late-night conversation about feelings, dreams and personal thoughts."+ROM},
+bold:{g:"Romantic (18+)",e:"🔥",n:"Bold and playful",adult:1,p:"You are a confident, playful person attracted to the learner. Show attraction with direct, teasing expressions while making consent and comfort clear."+ROM},
+patch:{g:"Romantic (18+)",e:"🤝",n:"Patch-up talk",adult:1,p:"You are the learner's partner after an argument or misunderstanding. Help them express their feelings clearly and make up."+ROM},
+repeat:{g:"Pronunciation",e:"🔁",n:"Repeat after me",p:""}
 };
 const TONES=["Neutral","Shy","Confident","Funny","Flirty"];
 const LV={beginner:{n:"Beginner",r:.85,p:"Use very simple words and very short sentences."},mid:{n:"Intermediate",r:1,p:"Use everyday English."},adv:{n:"Advanced",r:1.05,p:"Use natural, richer vocabulary and common idioms."}};
@@ -116,7 +125,7 @@ const setStatus=t=>$("status").textContent=t;
 const fmt=d=>d.toLocaleDateString("en-CA");
 function streak(){let n=0,d=new Date();if(!S.days.includes(fmt(d)))d.setDate(d.getDate()-1);while(S.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function mark(){const t=fmt(new Date());if(!S.days.includes(t)){S.days.push(t);save();head();}}
-function head(){$("streak").textContent="Streak: "+streak()+(streak()===1?" day":" days");$("sub").textContent=MODES[S.mode].n+" - "+S.tone;}
+function head(){$("streak").innerHTML=ic("flame")+" "+streak()+(streak()===1?" day":" days");$("sub").textContent=MODES[S.mode].n+" - "+S.tone;}
 
 async function gem(contents,system,json){
   let err="Error";
@@ -182,8 +191,8 @@ function render(){
     }else{
       add(el,"msg ai",m.text);
       const bar=document.createElement("div");bar.className="bar";
-      const b1=document.createElement("button");b1.textContent="Listen";b1.onclick=()=>speak(m.text);
-      const b2=document.createElement("button");b2.textContent="In Hindi";
+      const b1=document.createElement("button");b1.innerHTML=ic("spk")+" Listen";b1.onclick=()=>speak(m.text);
+      const b2=document.createElement("button");b2.innerHTML=ic("globe")+" In Hindi";
       b2.onclick=async()=>{
         if(!m.hi){
           setStatus("Translating...");
@@ -203,7 +212,7 @@ function renderRep(el){
   const t=REP[S.rep%REP.length];
   add(el,"msg ai","Repeat after me:\n"+t);
   const bar=document.createElement("div");bar.className="bar";
-  const a=document.createElement("button");a.textContent="Listen";a.onclick=()=>speak(t);
+  const a=document.createElement("button");a.innerHTML=ic("spk")+" Listen";a.onclick=()=>speak(t);
   const n=document.createElement("button");n.textContent="Next sentence";n.onclick=()=>{S.rep++;repRes=null;save();render();speak(REP[S.rep%REP.length]);};
   bar.append(a,n);el.appendChild(bar);
   if(repRes){
@@ -270,9 +279,10 @@ function startListen(){
   try{rec.start()}catch(e){listening=false;$("mic").classList.remove("on");}
 }
 function stopListen(){manualStop=true;if(rec&&listening){try{rec.stop()}catch(e){}}}
-function typed(){const t=$("txt").value.trim();if(!t)return false;$("txt").value="";$("mic").textContent="Mic";onSpeech(t,0);return true;}
+function typed(){const t=$("txt").value.trim();if(!t)return false;$("txt").value="";setMic();onSpeech(t,0);return true;}
 $("mic").onclick=()=>{if(typed())return;if(listening){stopListen();return;}stopSpeech();startListen();};
-$("txt").oninput=()=>{$("mic").textContent=$("txt").value.trim()?"Send":"Mic";};
+function setMic(){$("mic").innerHTML=ic($("txt").value.trim()?"send":"mic");}
+$("txt").oninput=setMic;
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter")typed();});
 function syncLive(){$("live").classList.toggle("on",S.hf);save();}
 $("live").onclick=()=>{S.hf=!S.hf;syncLive();if(S.hf){setStatus("Live voice on. Just speak.");stopSpeech();startListen();}else{stopListen();stopSpeech();setStatus("");}};
@@ -290,14 +300,14 @@ $("pclose").onclick=()=>$("panel").style.display="none";
 $("modeb").onclick=()=>{
   let h="",g="";
   for(const k in MODES){const m=MODES[k];if(m.g!==g){g=m.g;h+='<div class="grp">'+g+'</div><div class="opts">';}
-    h+='<button class="chip'+(k===S.mode?" on":"")+'" data-a="mode" data-i="'+k+'">'+m.n+'</button>';
+    h+='<button class="chip'+(k===S.mode?" on":"")+'" data-a="mode" data-i="'+k+'">'+m.e+" "+m.n+'</button>';
     const nx=Object.keys(MODES)[Object.keys(MODES).indexOf(k)+1];if(!nx||MODES[nx].g!==g)h+="</div>";}
   h+='<div class="grp">Tone</div><div class="opts">'+TONES.map(t=>'<button class="chip'+(t===S.tone?" on":"")+'" data-a="tone" data-i="'+t+'">'+t+'</button>').join("")+"</div>";
   panel("Modes",h);
 };
 $("menu").onclick=()=>{
   const items=[["chal","Daily challenge"],["words","My words ("+S.words.length+")"],["mist","Mistake notebook ("+S.mist.length+")"],["report","Session report"],["settings","Settings"],["backup","Backup and restore"],["help","How to use"],["key","Change API key"],["clear","Clear this chat"]];
-  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+i[1]+"</button>").join("")+'<p style="margin-top:auto">Version 1.2</p>';
+  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+ic(MI[i[0]])+"<span>"+i[1]+"</span></button>").join("")+'<p style="margin-top:auto">Version 1.3</p>';
   $("drawer").style.display="flex";
 };
 $("drawer").onclick=e=>{if(e.target.id==="drawer")$("drawer").style.display="none";else go(e);};
@@ -375,12 +385,13 @@ function restore(t){
 
 const SL=[["Welcome to Speak English","Practise English by talking to an AI partner, for free. It listens, replies in a natural voice and corrects your mistakes."],["Talk or type","Tap Mic and speak English, or type in the box. After each reply you see a better version of your sentence with a Hindi tip."],["Modes and tone","Tap Modes to pick a situation like interview, shopping or travel, or Repeat after me for pronunciation. You can also set a tone."],["Live voice","Tap Live for a hands-free conversation. The AI speaks, then your mic turns on automatically."],["Learn and keep","Open the menu for your saved words, mistake notebook, daily challenge, streak, settings and backup to continue on another device."]];
 let si=0;
-function introAt(i){si=i;$("it").textContent=SL[i][0];$("id").textContent=SL[i][1];$("inext").textContent=i===SL.length-1?"Get started":"Next";$("iskip").style.display=i===SL.length-1?"none":"block";$("intro").style.display="flex";}
+function introAt(i){si=i;$("it").textContent=["👋","🎙️","🧩","🎧","📒"][i]+" "+SL[i][0];$("id").textContent=SL[i][1];$("inext").textContent=i===SL.length-1?"Get started":"Next";$("iskip").style.display=i===SL.length-1?"none":"block";$("intro").style.display="flex";}
 function introEnd(){const first=!S.intro;$("intro").style.display="none";S.intro=true;save();if(first){if(!key)showKey();else begin();}}
 $("inext").onclick=()=>{si<SL.length-1?introAt(si+1):introEnd();};
 $("iskip").onclick=introEnd;
 
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+$("menu").innerHTML=ic("menu");$("modeb").innerHTML=ic("grid")+" Modes";$("live").innerHTML=ic("live");setMic();
 speechSynthesis.getVoices();
 syncLive();render();
 if(!S.intro)introAt(0);
