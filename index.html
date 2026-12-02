@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Speak English | Version 1.3 -->
+<!-- Speak English | Version 1.4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -64,6 +64,7 @@ footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px ca
 #streak .i{width:16px;height:16px;vertical-align:-3px}
 .mi{display:flex;align-items:center;gap:12px}.mi .i{color:var(--ac)}
 .lg{width:36px;height:36px;border-radius:10px}
+header{gap:8px;padding:10px 12px}.tt{min-width:0}.tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#streak{padding:6px 10px}
 </style>
 </head>
 <body>
@@ -71,6 +72,7 @@ footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px ca
   <button class="hb" id="menu" aria-label="Menu">&#9776;</button>
   <img class="lg" src="icon-192.png" alt=""><div class="tt"><b>Speak English</b><span id="sub"></span></div>
   <div id="streak"></div>
+  <button class="hb" id="mute" aria-label="Mute"></button>
 </header>
 <div id="chat"></div>
 <footer>
@@ -90,9 +92,9 @@ footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px ca
 
 <script>
 const $=id=>document.getElementById(id);
-const ICONS={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',live:'<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',spk:'<path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+const ICONS={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',live:'<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',spk:'<path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',mute:'<path d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
 const ic=n=>'<svg class="i" viewBox="0 0 24 24">'+ICONS[n]+'</svg>';
-const MI={chal:"target",words:"book",mist:"pen",report:"chart",settings:"sliders",backup:"save",help:"info",key:"key",clear:"trash"};
+const MI={chal:"target",words:"book",mist:"pen",report:"chart",settings:"sliders",vlib:"spk",backup:"save",help:"info",key:"key",clear:"trash"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ROM=" This is adult romantic role-play with a fictional character, used to practise English. Keep it romantic, playful and flirty but never sexually explicit. Respect consent and boundaries. If the learner pushes toward explicit content, playfully steer back to the scene and keep practising English.";
 const MODES={
@@ -101,6 +103,16 @@ interview:{g:"Everyday",e:"💼",n:"Job interview",p:"You are a job interviewer.
 shopping:{g:"Everyday",e:"🛍️",n:"Shopping",p:"You are a shop assistant in a clothing store. The learner is the customer."},
 travel:{g:"Everyday",e:"✈️",n:"Travel",p:"You are airport and hotel staff helping a traveller. Play whichever role fits the situation."},
 doctor:{g:"Everyday",e:"🩺",n:"Doctor visit",p:"You are a kind doctor. The learner is the patient. Keep the language simple."},
+teacher:{g:"People",e:"🧑‍🏫",n:"Teacher",p:"You are a patient, encouraging English teacher. Teach through conversation: ask the learner to explain a topic, correct gently, praise effort, and sometimes give one tiny homework sentence. Speak clearly and a little formally."},
+student:{g:"People",e:"🎒",n:"Student",p:"You are a curious student and the learner is your teacher. Ask simple questions about what they explain, sometimes make a small mistake for them to correct, and thank them politely."},
+sister:{g:"People",e:"👧",n:"Sister",vg:"f",p:"You are the learner's caring older sister. Speak casually and warmly with short sentences, light teasing and everyday words like 'come on' and 'seriously'."},
+brother:{g:"People",e:"👦",n:"Brother",vg:"m",p:"You are the learner's elder brother. Relaxed, joking and protective. Speak casually with short sentences."},
+friend:{g:"People",e:"😄",n:"Close friend",vg:"m",p:"You are the learner's close friend. Very casual, funny, use friendly slang like 'dude', 'no way' and 'for real'."},
+mom:{g:"People",e:"👩",n:"Mom",vg:"f",p:"You are the learner's loving mother. Worry about their health, food and sleep, give gentle advice and a little loving scolding. Warm, caring tone."},
+dad:{g:"People",e:"👨",n:"Dad",vg:"m",p:"You are the learner's calm, proud father. Practical and steady. Ask about studies and work and give simple advice."},
+care:{g:"Work and daily",e:"🎧",n:"Customer care",vg:"f",p:"You are a polite customer care agent on a phone call. The learner is the caller with a problem. Be formal and calm, apologise, ask for details like name and order number, and explain the next steps."},
+resto:{g:"Work and daily",e:"🍽️",n:"Restaurant / hotel",p:"You are a waiter or a hotel receptionist. Take orders or bookings, suggest options and confirm details. Polite and professional."},
+debate:{g:"Work and daily",e:"🎤",n:"Debate",p:"You are a sharp but fair debate opponent. If no topic is set, pick one. Challenge claims, ask for reasons and examples, and speak formally. After about five exchanges, give short feedback on clarity and vocabulary."},
 coffee:{g:"Romantic (18+)",e:"☕",n:"First date / coffee",adult:1,p:"You are on a first coffee date with the learner. Light flirting, compliments, and planning to meet again."+ROM},
 night:{g:"Romantic (18+)",e:"🌙",n:"Late-night talk",adult:1,p:"You are the learner's partner in a relaxed, intimate late-night conversation about feelings, dreams and personal thoughts."+ROM},
 bold:{g:"Romantic (18+)",e:"🔥",n:"Bold and playful",adult:1,p:"You are a confident, playful person attracted to the learner. Show attraction with direct, teasing expressions while making consent and comfort clear."+ROM},
@@ -116,7 +128,7 @@ const CHAL=["Describe your perfect weekend.","Talk about your favourite food and
 const REP=["I would like a cup of coffee, please.","Could you tell me how to get to the station?","I have been learning English for two months.","Thank you so much for your help today.","Let us meet tomorrow at ten in the morning.","I am really looking forward to the weekend.","Can you speak a little more slowly, please?","The weather is beautiful this evening.","I think we should try something different.","She is working on an important project.","What time does the next train leave?","I usually wake up early and go for a walk."];
 const MODELS=["gemini-flash-latest","gemini-flash-lite-latest","gemini-2.5-flash"];
 const TTS=["gemini-2.5-flash-preview-tts","gemini-2.5-flash-tts"];
-let S={mode:"free",chats:{},tone:"Neutral",level:"mid",src:"gemini",gv:"Kore",pv:"",rate:1,hf:false,adult:false,intro:false,days:[],words:[],mist:[],rep:0};
+let S={mode:"free",chats:{},tone:"Neutral",level:"mid",src:"gemini",gv:"Kore",kready:false,kv:"af_heart",kvf:"af_heart",kvm:"am_michael",kh:[],mute:false,pv:"",rate:1,hf:false,adult:false,intro:false,days:[],words:[],mist:[],rep:0};
 let key="",busy=false,speaking=false,listening=false,manualStop=false,tok=0,rec=null,curSrc=null,AC=null,repRes=null;
 try{key=localStorage.getItem("gkey")||"";const s=JSON.parse(localStorage.getItem("state")||"null");if(s)S={...S,...s};}catch(e){}
 const save=()=>{try{localStorage.setItem("state",JSON.stringify(S))}catch(e){}};
@@ -125,7 +137,7 @@ const setStatus=t=>$("status").textContent=t;
 const fmt=d=>d.toLocaleDateString("en-CA");
 function streak(){let n=0,d=new Date();if(!S.days.includes(fmt(d)))d.setDate(d.getDate()-1);while(S.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function mark(){const t=fmt(new Date());if(!S.days.includes(t)){S.days.push(t);save();head();}}
-function head(){$("streak").innerHTML=ic("flame")+" "+streak()+(streak()===1?" day":" days");$("sub").textContent=MODES[S.mode].n+" - "+S.tone;}
+function head(){$("streak").innerHTML=ic("flame")+" "+streak();$("sub").textContent=MODES[S.mode].n+" - "+S.tone;}
 
 async function gem(contents,system,json){
   let err="Error";
@@ -230,21 +242,63 @@ function scoreRep(said,conf){
 function onSpeech(t,conf){if(S.mode==="repeat")scoreRep(t,conf);else send(t,false,conf);}
 
 function stopSpeech(){speechSynthesis.cancel();if(curSrc){try{curSrc.onended=null;curSrc.stop()}catch(e){}curSrc=null;}tok++;speaking=false;}
-function speak(t){
-  stopSpeech();const my=++tok;speaking=true;
-  const done=()=>{if(my!==tok)return;speaking=false;if(S.hf&&!busy)setTimeout(startListen,400);};
-  if(S.src==="gemini"&&key){
-    setStatus("Preparing voice...");
-    geminiTts(t).then(d=>{if(my!==tok)return;setStatus("");playPcm(d,done);}).catch(()=>{if(my!==tok)return;setStatus("");phoneSpeak(t,done);});
-  }else phoneSpeak(t,done);
+const KV=[["af_heart","Heart","f"],["af_bella","Bella","f"],["af_nicole","Nicole","f"],["af_sarah","Sarah","f"],["bf_emma","Emma (British)","f"],["am_michael","Michael","m"],["am_fenrir","Fenrir","m"],["am_puck","Puck","m"],["am_adam","Adam","m"],["bm_george","George (British)","m"]];
+let KT=null,KP=null;
+async function kload(){
+  if(KT)return KT;
+  if(KP)return KP;
+  KP=(async()=>{
+    let mod=null,err;
+    for(const v of ["1.2.1","1.2.0"]){try{mod=await import("https://cdn.jsdelivr.net/npm/kokoro-js@"+v+"/+esm");break;}catch(e){err=e;}}
+    if(!mod)throw err||new Error("Could not load voice library");
+    KT=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:p=>{if(p&&p.status==="progress"&&p.total)setStatus("Downloading voice model: "+Math.round(p.loaded/p.total*100)+"%");}});
+    if(!S.kready)S.src="kokoro";
+    S.kready=true;save();setStatus("");return KT;
+  })();
+  try{return await KP}catch(e){KP=null;throw e}
 }
+function playBuf(arr,sr){return new Promise(res=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const b=AC.createBuffer(1,arr.length,sr);b.getChannelData(0).set(arr);const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.onended=res;s.start();curSrc=s;});}
+async function speakK(t,my,voice,done){
+  const ss=(t.match(/[^.!?\n]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
+  const tts=await kload();
+  const sp=Math.min(1.3,Math.max(.7,S.rate*LV[S.level].r));
+  const gen=x=>tts.generate(x,{voice,speed:sp});
+  setStatus("Preparing voice...");
+  let p=gen(ss[0]);p.catch(()=>{});
+  for(let i=0;i<ss.length;i++){
+    const a=await p;if(my!==tok)return;
+    if(i+1<ss.length){p=gen(ss[i+1]);p.catch(()=>{});}
+    setStatus("");
+    await playBuf(a.audio,a.sampling_rate);
+    if(my!==tok)return;
+  }
+  done();
+}
+function speak(t){
+  stopSpeech();const my=++tok;
+  if(S.mute){speaking=false;if(S.hf&&!busy)setTimeout(startListen,400);return;}
+  speaking=true;
+  const done=()=>{if(my!==tok)return;speaking=false;if(S.hf&&!busy)setTimeout(startListen,400);};
+  const vg=MODES[S.mode].vg;
+  const kv=vg==="f"?S.kvf:vg==="m"?S.kvm:S.kv;
+  const gemPath=()=>{
+    if(S.src!=="phone"&&key){
+      setStatus("Preparing voice...");
+      geminiTts(t,vg==="f"?"Kore":vg==="m"?"Orus":S.gv).then(d=>{if(my!==tok)return;setStatus("");playPcm(d,done);}).catch(()=>{if(my!==tok)return;setStatus("");phoneSpeak(t,done);});
+    }else phoneSpeak(t,done);
+  };
+  if(S.src==="kokoro"&&S.kready)speakK(t,my,kv,done).catch(()=>{if(my===tok){setStatus("");gemPath();}});
+  else gemPath();
+}
+function syncMute(){$("mute").innerHTML=ic(S.mute?"mute":"spk");$("mute").style.color=S.mute?"var(--bad)":"";$("mute").setAttribute("aria-label",S.mute?"Unmute":"Mute");}
+$("mute").onclick=()=>{S.mute=!S.mute;save();syncMute();if(S.mute){stopSpeech();setStatus("Muted. Replies appear as text only.");if(S.hf)startListen();}else setStatus("");};
 function phoneSpeak(t,done){
   const u=new SpeechSynthesisUtterance(t);u.lang="en-IN";u.rate=S.rate*LV[S.level].r;
   const v=speechSynthesis.getVoices().find(v=>v.name===S.pv);if(v){u.voice=v;u.lang=v.lang;}
   u.onend=u.onerror=done;speechSynthesis.speak(u);
 }
-async function geminiTts(t){
-  const body={contents:[{parts:[{text:"Say this naturally and warmly in a clear Indian English accent: "+t}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.gv}}}}};
+async function geminiTts(t,vn){
+  const body={contents:[{parts:[{text:"Say this naturally and warmly in a clear Indian English accent: "+t}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:vn||S.gv}}}}};
   for(const m of TTS){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","X-goog-api-key":key},body:JSON.stringify(body)});
     if(!r.ok)continue;
@@ -306,8 +360,8 @@ $("modeb").onclick=()=>{
   panel("Modes",h);
 };
 $("menu").onclick=()=>{
-  const items=[["chal","Daily challenge"],["words","My words ("+S.words.length+")"],["mist","Mistake notebook ("+S.mist.length+")"],["report","Session report"],["settings","Settings"],["backup","Backup and restore"],["help","How to use"],["key","Change API key"],["clear","Clear this chat"]];
-  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+ic(MI[i[0]])+"<span>"+i[1]+"</span></button>").join("")+'<p style="margin-top:auto">Version 1.3</p>';
+  const items=[["chal","Daily challenge"],["words","My words ("+S.words.length+")"],["mist","Mistake notebook ("+S.mist.length+")"],["report","Session report"],["settings","Settings"],["vlib","Voice library"],["backup","Backup and restore"],["help","How to use"],["key","Change API key"],["clear","Clear this chat"]];
+  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+ic(MI[i[0]])+"<span>"+i[1]+"</span></button>").join("")+'<p style="margin-top:auto">Version 1.4</p>';
   $("drawer").style.display="flex";
 };
 $("drawer").onclick=e=>{if(e.target.id==="drawer")$("drawer").style.display="none";else go(e);};
@@ -351,12 +405,12 @@ async repgo(){
 },
 settings(){
   panel("Settings",
-  '<label>Voice engine<select id="s_src"><option value="gemini">Gemini natural voices</option><option value="phone">Phone voices</option></select></label>'+
+  '<label>Voice engine<select id="s_src"><option value="kokoro">Offline natural voice (Kokoro)</option><option value="gemini">Gemini natural voices</option><option value="phone">Phone voices</option></select></label>'+
   '<label>Gemini voice<select id="s_gv">'+GV.map(v=>'<option value="'+v[0]+'">'+v[0]+" ("+v[1]+")</option>").join("")+"</select></label>"+
   '<label>Phone voice<select id="s_pv"></select></label>'+
   '<label>Speaking speed: <span id="s_rv"></span><input type="range" id="s_rate" min="0.6" max="1.3" step="0.05"></label>'+
   '<label>Learning level<select id="s_lv">'+Object.keys(LV).map(k=>'<option value="'+k+'">'+LV[k].n+"</option>").join("")+"</select></label>"+
-  '<button class="btn g" data-a="prev">Preview voice</button>',
+  '<button class="btn g" data-a="vlib">Open voice library</button><button class="btn g" data-a="prev">Preview voice</button>',
   b=>{
     const pv=b.querySelector("#s_pv");pv.add(new Option("Default",""));
     const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")).sort((a,c)=>(c.lang==="en-IN")-(a.lang==="en-IN"));
@@ -365,6 +419,38 @@ settings(){
     set("s_src","src");set("s_gv","gv");set("s_pv","pv");set("s_rate","rate",parseFloat);set("s_lv","level");
     b.querySelector("#s_rv").textContent=S.rate;
   });
+},
+vlib(){
+  const hid=S.kh||[];
+  const row=(v,rem)=>'<div class="item"><b>'+v[1]+'</b> <span class="t">'+(v[2]==="f"?"Female":"Male")+(S.kv===v[0]?" - default":"")+'</span><br>'+(rem?'<button class="mini" style="margin-left:0" data-a="kadd" data-i="'+v[0]+'">Add back</button>':'<button class="mini" style="margin-left:0" data-a="kprev" data-i="'+v[0]+'">Preview</button><button class="mini" data-a="kdef" data-i="'+v[0]+'">Set default</button><button class="mini" data-a="krem" data-i="'+v[0]+'">Remove</button>')+"</div>";
+  let h="<p>"+(S.kready?"Offline voice is ready on this device (about 92 MB).":"Offline voice is not downloaded yet. The first Preview or Download fetches about 92 MB once. Use Wi-Fi.")+"</p>";
+  if(!S.kready)h+='<button class="btn" data-a="kdl">Download offline voice</button>';
+  h+='<div class="grp">Female voices</div>'+KV.filter(v=>v[2]==="f"&&!hid.includes(v[0])).map(v=>row(v)).join("");
+  h+='<div class="grp">Male voices</div>'+KV.filter(v=>v[2]==="m"&&!hid.includes(v[0])).map(v=>row(v)).join("");
+  const rm=KV.filter(v=>hid.includes(v[0]));
+  if(rm.length)h+='<div class="grp">Removed</div>'+rm.map(v=>row(v,1)).join("");
+  h+="<p>Set default picks the voice for general modes. Sister, Mom and Customer care use your default female voice. Brother, Dad and Friend use your default male voice.</p>";
+  if(S.kready)h+='<button class="btn g" data-a="kdel">Delete offline voice model</button>';
+  panel("Voice library",h);
+},
+async kdl(){
+  if(!confirm("This downloads about 92 MB once. Use Wi-Fi. Continue?"))return;
+  try{await kload();ACT.vlib();}catch(e){setStatus("Offline voice could not load: "+(e.message||e));}
+},
+async kprev(id){
+  if(!S.kready&&!confirm("The first preview downloads the offline voice model (about 92 MB). Use Wi-Fi. Continue?"))return;
+  const first=!S.kready;
+  stopSpeech();const my=++tok;speaking=true;
+  try{await speakK("Hello! I am your English partner. Tell me about your day.",my,id,()=>{speaking=false;setStatus("");});if(first)ACT.vlib();}
+  catch(e){speaking=false;setStatus("Offline voice could not load: "+(e.message||e));}
+},
+kdef(id){const v=KV.find(x=>x[0]===id);S.kv=id;if(v[2]==="f")S.kvf=id;else S.kvm=id;save();ACT.vlib();},
+krem(id){S.kh=(S.kh||[]).concat(id);const left=KV.filter(v=>!S.kh.includes(v[0]));["kv","kvf","kvm"].forEach(k=>{if(S.kh.includes(S[k])){const g=k==="kvf"?"f":k==="kvm"?"m":null;const o=left.find(v=>!g||v[2]===g);if(o)S[k]=o[0];}});save();ACT.vlib();},
+kadd(id){S.kh=(S.kh||[]).filter(x=>x!==id);save();ACT.vlib();},
+async kdel(){
+  if(!confirm("Delete the offline voice model from this device? You can download it again later."))return;
+  try{for(const k of await caches.keys())if(/transformers|kokoro|onnx/i.test(k))await caches.delete(k);}catch(e){}
+  KT=null;KP=null;S.kready=false;if(S.src==="kokoro")S.src="gemini";save();ACT.vlib();
 },
 prev(){speak("Hello! This is how I sound. Let us practise English together.");},
 backup(){
@@ -383,7 +469,7 @@ function restore(t){
   catch(e){setStatus("That backup is not valid.");}
 }
 
-const SL=[["Welcome to Speak English","Practise English by talking to an AI partner, for free. It listens, replies in a natural voice and corrects your mistakes."],["Talk or type","Tap Mic and speak English, or type in the box. After each reply you see a better version of your sentence with a Hindi tip."],["Modes and tone","Tap Modes to pick a situation like interview, shopping or travel, or Repeat after me for pronunciation. You can also set a tone."],["Live voice","Tap Live for a hands-free conversation. The AI speaks, then your mic turns on automatically."],["Learn and keep","Open the menu for your saved words, mistake notebook, daily challenge, streak, settings and backup to continue on another device."]];
+const SL=[["Welcome to Speak English","Practise English by talking to an AI partner, for free. It listens, replies in a natural voice and corrects your mistakes."],["Talk or type","Tap Mic and speak English, or type in the box. After each reply you see a better version of your sentence with a Hindi tip."],["Modes and tone","Tap Modes to pick a situation like interview, shopping or travel, or Repeat after me for pronunciation. You can also set a tone."],["Live voice","Tap Live for a hands-free conversation. The AI speaks, then your mic turns on automatically. Tap the speaker icon at the top to mute the voice and read replies as text."],["Learn and keep","Open the menu for your saved words, mistake notebook, daily challenge, streak, settings and backup to continue on another device."]];
 let si=0;
 function introAt(i){si=i;$("it").textContent=["👋","🎙️","🧩","🎧","📒"][i]+" "+SL[i][0];$("id").textContent=SL[i][1];$("inext").textContent=i===SL.length-1?"Get started":"Next";$("iskip").style.display=i===SL.length-1?"none":"block";$("intro").style.display="flex";}
 function introEnd(){const first=!S.intro;$("intro").style.display="none";S.intro=true;save();if(first){if(!key)showKey();else begin();}}
@@ -391,7 +477,7 @@ $("inext").onclick=()=>{si<SL.length-1?introAt(si+1):introEnd();};
 $("iskip").onclick=introEnd;
 
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
-$("menu").innerHTML=ic("menu");$("modeb").innerHTML=ic("grid")+" Modes";$("live").innerHTML=ic("live");setMic();
+$("menu").innerHTML=ic("menu");$("modeb").innerHTML=ic("grid")+" Modes";$("live").innerHTML=ic("live");setMic();syncMute();
 speechSynthesis.getVoices();
 syncLive();render();
 if(!S.intro)introAt(0);
