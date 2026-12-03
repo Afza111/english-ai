@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Speak English | Version 1.8 -->
+<!-- Speak English | Version 1.9 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#11131a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -66,6 +66,13 @@ footer{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px ca
 .lg{width:36px;height:36px;border-radius:10px}
 header{gap:8px;padding:10px 12px}.tt{min-width:0}.tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#streak{padding:6px 10px}
 .toast{position:fixed;left:16px;right:16px;bottom:120px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;display:none;z-index:6}
+html,body{touch-action:manipulation;overscroll-behavior:none}
+.chip,.mini,.btn,.mi,.bar button,.rb,.pill,.hb,#modeb{transition:background .12s,color .12s,border-color .12s}
+.chip:active,.mini:active,.btn:active,.mi:active,.bar button:active,.rb:active,.pill:active,.hb:active,#modeb:active{background:var(--ac);color:#10132a;border-color:var(--ac)}
+.mini.on{background:var(--ac);color:#10132a;border-color:var(--ac)}
+.item.sel{border:1px solid var(--ac);background:#1b2040;border-radius:10px;padding:8px 10px}
+.sug{align-self:flex-end;max-width:92%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mu)}
+.chip.sm{padding:5px 11px;font-size:13px}
 </style>
 </head>
 <body>
@@ -123,7 +130,7 @@ repeat:{g:"Pronunciation",e:"🔁",n:"Repeat after me",p:""}
 };
 const TONES=["Neutral","Shy","Confident","Funny","Flirty"];
 const LV={beginner:{n:"Beginner",r:.85,p:"Use very simple words and very short sentences."},mid:{n:"Intermediate",r:1,p:"Use everyday English."},adv:{n:"Advanced",r:1.05,p:"Use natural, richer vocabulary and common idioms."}};
-const GV=[["Kore","Female"],["Leda","Female"],["Aoede","Female"],["Zephyr","Female"],["Puck","Male"],["Charon","Male"],["Fenrir","Male"],["Orus","Male"]];
+const GV=[["Kore","Female"],["Charon","Male"]];
 const BASEA='You are a friendly English speaking coach for a Hindi-speaking learner. Reply in natural English, max 2-3 short sentences, stay in your role, and end with a question. LANGUAGE RULE: if the learner\'s last message is Hinglish (Hindi written in Roman letters mixed with English), reply in natural Hinglish too; if it is English, reply in English only. No emojis or markdown. Output only your reply text. Remember the whole earlier conversation and continue it naturally.';
 const BASEB='You are an English teacher for a Hindi-speaking learner. Given the learner\'s message, reply ONLY as JSON: {"correction":string,"tip_hi":string,"words":[{"w":string,"hi":string}]}. correction: if the message has a grammar or word mistake, the corrected sentence (if the message is Hinglish, the same sentence in correct English), otherwise an empty string. tip_hi: if correction is not empty, a one-line explanation in Hinglish (Roman Hindi), otherwise an empty string. words: up to 2 useful English words or phrases related to the message, each with a short Hindi meaning in Roman script, or an empty array.';
 const START="Start the conversation: greet me briefly in your role and ask your first question.";
@@ -131,13 +138,14 @@ const CHAL=["Describe your perfect weekend.","Talk about your favourite food and
 const REP=["I would like a cup of coffee, please.","Could you tell me how to get to the station?","I have been learning English for two months.","Thank you so much for your help today.","Let us meet tomorrow at ten in the morning.","I am really looking forward to the weekend.","Can you speak a little more slowly, please?","The weather is beautiful this evening.","I think we should try something different.","She is working on an important project.","What time does the next train leave?","I usually wake up early and go for a walk."];
 const MODELS=["gemini-flash-lite-latest","gemini-flash-latest","gemini-2.5-flash"];
 const TTS=["gemini-2.5-flash-preview-tts","gemini-2.5-flash-tts"];
-let S={mode:"free",chats:{},tone:"Neutral",level:"mid",src:"gemini",gv:"Kore",mute:false,len:"normal",pvoice:"en_US-amy-medium",pdl:[],kvoice:"Luna",kdl:false,pv:"",rate:1,hf:false,adult:false,intro:false,days:[],words:[],mist:[],rep:0};
+let S={mode:"free",chats:{},tone:"Neutral",level:"mid",src:"gemini",gv:"Kore",mute:false,len:"normal",pvoice:"en_US-amy-medium",pdl:[],pv:"",rate:1,hf:false,adult:false,intro:false,days:[],words:[],mist:[],rep:0};
 let key="",busy=false,speaking=false,listening=false,manualStop=false,tok=0,rec=null,curSrc=null,AC=null,repRes=null;
 try{key=localStorage.getItem("gkey")||"";const s=JSON.parse(localStorage.getItem("state")||"null");if(s)S={...S,...s};}catch(e){}
-if(S.src==="kokoro")S.src="gemini";
+if(S.src==="kokoro")S.src="gemini";if(S.src==="kitten")S.src="phone";if(!["Kore","Charon"].includes(S.gv))S.gv="Kore";
 const save=()=>{try{localStorage.setItem("state",JSON.stringify(S))}catch(e){}};
 const chat=()=>S.chats[S.mode]||(S.chats[S.mode]=[]);
 const setStatus=t=>$("status").textContent=t;
+const errMsg=e=>/quota|exhaust|rate.?limit|429|resource/i.test((e&&e.message)||"")?"AI is resting. The free limit is reached. Please try again later.":"Error: "+((e&&e.message)||e);
 const fmt=d=>d.toLocaleDateString("en-CA");
 function streak(){let n=0,d=new Date();if(!S.days.includes(fmt(d)))d.setDate(d.getDate()-1);while(S.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function mark(){const t=fmt(new Date());if(!S.days.includes(t)){S.days.push(t);save();head();}}
@@ -165,6 +173,22 @@ async function gem(contents,system,json){
     await new Promise(f=>setTimeout(f,2000));
   }
   throw new Error(err);
+}
+async function newsFetch(){
+  const today=fmt(new Date());
+  if(S.news&&S.news.d===today&&S.news.t)return S.news.t;
+  const prompt="Today is "+today+". Using Google Search, find ONE news story that is trending today in India. Prefer sports, technology, entertainment, business or science, and avoid violent, graphic or very sensitive stories. Reply with exactly two lines: line 1 is a short headline (max 12 words), line 2 is two simple English sentences explaining the story for an English learner. No links, no markdown, no extra text.";
+  let err="";
+  for(const m of ["gemini-2.5-flash","gemini-flash-latest","gemini-flash-lite-latest"]){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","X-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],tools:[{google_search:{}}]})});
+      const d=await r.json();
+      if(!r.ok){err=d.error?.message||"Error";continue;}
+      const t=(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("").trim();
+      if(t){S.news={d:today,t};save();return t;}
+    }catch(e){err=e.message;}
+  }
+  throw new Error(err||"No news found");
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function gemStream(contents,system,onText){
@@ -241,7 +265,7 @@ async function send(text,hidden,conf){
     tb.remove();c.push({role:"model",text:reply});
     if(!hidden)mark();
     setStatus("");
-  }catch(e){tb.remove();c.pop();if(started)stopSpeech();setStatus("Error: "+e.message);reply="";}
+  }catch(e){tb.remove();c.pop();if(started)stopSpeech();setStatus(errMsg(e));reply="";}
   save();render();busy=false;
   if(reply){if(chunk)spEnd();else speak(reply);}
   const raw=await pb;
@@ -249,8 +273,7 @@ async function send(text,hidden,conf){
     try{
       const o=JSON.parse(raw.replace(/```json|```/g,"").trim());
       if(o.correction&&c.includes(u)){u.corr=o.correction;u.tip=o.tip_hi||"";S.mist.unshift({w:text,r:o.correction,t:u.tip,d:fmt(new Date())});S.mist=S.mist.slice(0,200);}
-      (o.words||[]).forEach(x=>{if(x&&x.w&&!S.words.some(y=>y.w.toLowerCase()===x.w.toLowerCase()))S.words.unshift({w:x.w,hi:x.hi||""});});
-      S.words=S.words.slice(0,300);
+      if(Array.isArray(o.words)&&c.includes(u))u.sugg=o.words.filter(x=>x&&x.w).slice(0,3);
       save();render();
     }catch(e){}
   }
@@ -261,7 +284,7 @@ function render(){
   const el=$("chat");el.innerHTML="";head();
   if(S.mode==="repeat"){renderRep(el);return;}
   const c=chat();
-  if(!c.length)add(el,"hint","Tap the mic and speak English. You will get a reply, corrections and new words.");
+  if(!c.length)add(el,"hint","Tap the mic and speak English. You will get a reply, corrections and word suggestions.");
   c.forEach(m=>{
     if(m.hidden)return;
     if(m.role==="user"){
@@ -272,6 +295,19 @@ function render(){
         d.innerHTML="<b>Better:</b> <span></span>";d.querySelector("span").textContent=m.corr;
         if(m.tip){const e=document.createElement("em");e.textContent=m.tip;d.append(e);}
         el.appendChild(d);
+      }
+      if(m.sugg&&m.sugg.length){
+        const sg=document.createElement("div");sg.className="sug";
+        const lab=document.createElement("span");lab.textContent="Save a word:";sg.appendChild(lab);
+        m.sugg.forEach(x=>{
+          const b=document.createElement("button");b.className="chip sm";
+          const has=()=>S.words.some(y=>y.w.toLowerCase()===x.w.toLowerCase());
+          const paint=()=>{b.classList.toggle("on",has());b.textContent=(has()?"\u2713 ":"+ ")+x.w+(x.hi?" - "+x.hi:"");};
+          paint();
+          b.onclick=()=>{if(has())S.words=S.words.filter(y=>y.w.toLowerCase()!==x.w.toLowerCase());else S.words.unshift({w:x.w,hi:x.hi||""});S.words=S.words.slice(0,300);save();paint();};
+          sg.appendChild(b);
+        });
+        el.appendChild(sg);
       }
     }else{
       add(el,"msg ai",m.text);
@@ -318,21 +354,19 @@ function onSpeech(t,conf){if(S.mode==="repeat")scoreRep(t,conf);else send(t,fals
 
 function stopSpeech(){speechSynthesis.cancel();if(curSrc){try{curSrc.onended=null;curSrc.stop()}catch(e){}curSrc=null;}tok++;speaking=false;}
 const DEMO="Hello! I am your English partner. Tell me about your day.";
-const pvList=()=>speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")).sort((a,c)=>(c.lang==="en-IN")-(a.lang==="en-IN"));
-const PV=[["en_US-amy-low","Amy (US, fast)","f","20 MB"],["en_US-amy-medium","Amy (US)","f","60 MB"],["en_US-hfc_female-medium","HFC Female (US)","f","60 MB"],["en_GB-alba-medium","Alba (UK)","f","60 MB"],["en_GB-jenny_dioco-medium","Jenny (UK)","f","60 MB"],["en_US-ryan-low","Ryan (US, fast)","m","20 MB"],["en_US-ryan-medium","Ryan (US)","m","60 MB"],["en_US-hfc_male-medium","HFC Male (US)","m","60 MB"],["en_US-joe-medium","Joe (US)","m","60 MB"],["en_GB-alan-medium","Alan (UK)","m","60 MB"]];
-const KT_V=[["Luna","f"],["Bella","f"],["Rosie","f"],["Kiki","f"],["Jasper","m"],["Bruno","m"],["Hugo","m"],["Leo","m"]];
-let SPQ=null,vtab="g",PL=null,KL=null,KP=null;
+const pvList=()=>speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-").toLowerCase()==="en-gb");
+const PV=[["en_US-amy-low","Amy (fast)","f","20 MB"],["en_US-amy-medium","Amy","f","60 MB"],["en_US-ryan-low","Ryan (fast)","m","20 MB"],["en_US-ryan-medium","Ryan","m","60 MB"]];
+let SPQ=null,vtab="g",PL=null;
 function watchDl(cond,tab){const t=setInterval(()=>{if(cond()){clearInterval(t);if($("panel").style.display==="flex"&&vtab===tab)ACT.vlib(tab);}},900);setTimeout(()=>clearInterval(t),300000);}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",7000);}
 function engVoice(eng){
   const vg=MODES[S.mode].vg;
-  if(eng==="kitten"){const cur=KT_V.find(v=>v[0]===S.kvoice)||KT_V[0];return(!vg||cur[1]===vg)?cur[0]:KT_V.find(v=>v[1]===vg)[0];}
   if(eng==="piper"){const cur=PV.find(v=>v[0]===S.pvoice)||PV[1];if(!vg||cur[2]===vg)return cur[0];const alt=PV.find(v=>v[2]===vg&&(S.pdl||[]).includes(v[0]));return alt?alt[0]:cur[0];}
   return null;
 }
 function spBegin(o){
   o=o||{};stopSpeech();const my=++tok;
-  const eng=o.eng||((S.src==="piper"||S.src==="kitten")?S.src:"phone");
+  const eng=o.eng||(S.src==="piper"?"piper":"phone");
   const demo=!!o.demo;
   const Q={my,eng,voice:o.voice||engVoice(eng),pv:o.pv,pend:0,q:[],all:[],pl:0,fin:false,busy:false,demo,
     done:()=>{if(my!==tok)return;speaking=false;if(demo){setStatus("");return;}if(S.hf&&!busy)setTimeout(startListen,400);}};
@@ -342,7 +376,7 @@ function spPush(s){const Q=SPQ;if(!Q||Q.my!==tok||!s)return;Q.all.push(s);if(Q.e
 function spEnd(){const Q=SPQ;if(!Q||Q.my!==tok)return;Q.fin=true;if(Q.eng==="phone"){if(Q.pend===0)Q.done();}else tPump(Q);}
 function pPush(Q,s){
   Q.pend++;
-  const u=new SpeechSynthesisUtterance(s);u.lang="en-IN";u.rate=S.rate*LV[S.level].r;
+  const u=new SpeechSynthesisUtterance(s);u.lang="en-GB";u.rate=S.rate*LV[S.level].r;
   const v=speechSynthesis.getVoices().find(v=>v.name===(Q.pv||S.pv));if(v){u.voice=v;u.lang=v.lang;}
   u.onend=u.onerror=()=>{Q.pend--;if(Q.my===tok&&Q.fin&&Q.pend===0)Q.done();};
   speechSynthesis.speak(u);
@@ -357,22 +391,7 @@ async function piperLib(){
   if(!m)throw err||new Error("Could not load Piper");
   PL=m.predict?m:(m.default||m);return PL;
 }
-async function kittenLoad(){
-  if(KL)return KL;
-  if(KP)return KP;
-  KP=(async()=>{
-    const m=await import("https://esm.sh/kitten-tts-js");
-    if(!S.kdl)setStatus("Downloading voice model (about 24 MB)...");
-    KL=await m.KittenTTS.from_pretrained("KittenML/kitten-tts-nano-0.8");
-    S.kdl=true;save();setStatus("");return KL;
-  })();
-  try{return await KP}catch(e){KP=null;throw e}
-}
 async function engineGen(eng,voice){
-  if(eng==="kitten"){
-    const t=await kittenLoad();
-    return async x=>{const a=await t.generate(x,{voice});return mkBuf(a.data||a.audio,a.sampling_rate||24000);};
-  }
   const T=await piperLib();
   if(!(S.pdl||[]).includes(voice)){
     await T.download(voice,p=>{if(p&&p.total)setStatus("Downloading voice: "+Math.round(p.loaded*100/p.total)+"%");});
@@ -421,12 +440,12 @@ function speak(t){
   const done=()=>{if(my!==tok)return;speaking=false;if(S.hf&&!busy)setTimeout(startListen,400);};
   const vg=MODES[S.mode].vg;
   setStatus("Preparing voice...");
-  geminiTts(t,vg==="f"?"Kore":vg==="m"?"Orus":S.gv).then(d=>{if(my!==tok)return;setStatus("");playPcm(d,done);}).catch(()=>{if(my!==tok)return;setStatus("");phoneSpeak(t,done);});
+  geminiTts(t,vg==="f"?"Kore":vg==="m"?"Charon":S.gv).then(d=>{if(my!==tok)return;setStatus("");playPcm(d,done);}).catch(()=>{if(my!==tok)return;setStatus("");phoneSpeak(t,done);});
 }
 function syncMute(){$("mute").innerHTML=ic(S.mute?"mute":"spk");$("mute").style.color=S.mute?"var(--bad)":"";$("mute").setAttribute("aria-label",S.mute?"Unmute":"Mute");}
 $("mute").onclick=()=>{S.mute=!S.mute;save();syncMute();if(S.mute){stopSpeech();setStatus("Muted. Replies appear as text only.");if(S.hf)startListen();}else setStatus("");};
 function phoneSpeak(t,done){
-  const u=new SpeechSynthesisUtterance(t);u.lang="en-IN";u.rate=S.rate*LV[S.level].r;
+  const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=S.rate*LV[S.level].r;
   const v=speechSynthesis.getVoices().find(v=>v.name===S.pv);if(v){u.voice=v;u.lang=v.lang;}
   u.onend=u.onerror=done;speechSynthesis.speak(u);
 }
@@ -494,7 +513,7 @@ $("modeb").onclick=()=>{
 };
 $("menu").onclick=()=>{
   const items=[["chal","Daily challenge"],["words","My words ("+S.words.length+")"],["mist","Mistake notebook ("+S.mist.length+")"],["report","Session report"],["settings","Settings"],["vlib","Voice library"],["backup","Backup and restore"],["help","How to use"],["key","Change API key"],["clear","Clear this chat"]];
-  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+ic(MI[i[0]])+"<span>"+i[1]+"</span></button>").join("")+'<p style="margin-top:auto">Version 1.8</p>';
+  $("dcard").innerHTML="<h2>Menu</h2>"+items.map(i=>'<button class="mi" data-a="'+i[0]+'">'+ic(MI[i[0]])+"<span>"+i[1]+"</span></button>").join("")+'<p style="margin-top:auto">Version 1.9</p>';
   $("drawer").style.display="flex";
 };
 $("drawer").onclick=e=>{if(e.target.id==="drawer")$("drawer").style.display="none";else go(e);};
@@ -509,7 +528,19 @@ mode(k){
 tone(t){S.tone=t;save();head();$("modeb").click();},
 chal(){
   const t=CHAL[Math.floor(Date.now()/864e5)%CHAL.length];
-  panel("Daily challenge",'<p>Today\'s topic:</p><p style="color:var(--tx);font-size:17px">'+esc(t)+'</p><button class="btn" data-a="chalgo">Start this challenge</button>');
+  const nw=S.news&&S.news.d===fmt(new Date())?S.news.t:"";
+  panel("Daily challenge",'<div class="item"><b>1. Topic from me</b><p style="color:var(--tx);font-size:16px">'+esc(t)+'</p><button class="btn" data-a="chalgo">Start this challenge</button></div><div class="item"><b>2. Trending news</b><p id="newsbox" style="color:var(--tx);font-size:15px;white-space:pre-wrap">'+(nw?esc(nw):"Tap below to load a story that is trending today.")+'</p>'+(nw?'<button class="btn" data-a="newsstart">Start news challenge</button>':'<button class="btn g" data-a="newsgo">Load trending news</button>')+"</div>");
+},
+async newsgo(){
+  if(!key){setStatus("Add your Gemini key first.");return;}
+  $("newsbox").textContent="Loading today's trending story...";
+  try{await newsFetch();ACT.chal();}
+  catch(e){$("newsbox").textContent="Could not load news right now. "+(errMsg(e));}
+},
+newsstart(){
+  if(!S.news)return;
+  S.mode="free";save();$("panel").style.display="none";render();
+  send("Today's news speaking challenge. The story: "+S.news.t+" Briefly introduce this news in one or two simple sentences and ask for my opinion.",true);
 },
 chalgo(){
   const t=CHAL[Math.floor(Date.now()/864e5)%CHAL.length];
@@ -517,7 +548,17 @@ chalgo(){
   send("Today's speaking challenge is: "+t+" Start by introducing this topic in one sentence and asking me about it.",true);
 },
 words(){
-  panel("My words",S.words.length?S.words.map((x,i)=>'<div class="item"><b>'+esc(x.w)+"</b> - "+esc(x.hi)+'<button class="mini" data-a="wsay" data-i="'+i+'">Listen</button><button class="mini" data-a="wdel" data-i="'+i+'">Delete</button></div>').join(""):"<p>No words yet. New words from the AI replies are saved here automatically.</p>");
+  panel("My words",'<div style="display:flex;gap:8px"><input type="text" id="nw" placeholder="Add a word or phrase" style="flex:1"><button class="btn" data-a="wadd">Add</button></div>'+(S.words.length?S.words.map((x,i)=>'<div class="item"><b>'+esc(x.w)+"</b>"+(x.hi?" - "+esc(x.hi):"")+'<button class="mini" data-a="wsay" data-i="'+i+'">Listen</button><button class="mini" data-a="wdel" data-i="'+i+'">Delete</button></div>').join(""):"<p>No words yet. Tap a suggested word under your messages, or add one yourself above.</p>"));
+},
+async wadd(){
+  const w=($("nw").value||"").trim();if(!w)return;
+  if(!S.words.some(x=>x.w.toLowerCase()===w.toLowerCase()))S.words.unshift({w,hi:""});
+  save();ACT.words();
+  if(key){try{
+    const hi=await gem([{role:"user",parts:[{text:"Give the Hindi meaning of this English word or phrase in Roman Hindi, max 8 words, no extra text: "+w}]}],"You are a dictionary.",false);
+    const it=S.words.find(x=>x.w.toLowerCase()===w.toLowerCase());
+    if(it){it.hi=hi.trim();save();if($("panel").style.display==="flex"&&$("ptitle").textContent==="My words")ACT.words();}
+  }catch(e){}}
 },
 wsay(i){speak(S.words[i].w);},
 wdel(i){S.words.splice(i,1);save();ACT.words();},
@@ -538,7 +579,7 @@ async repgo(){
 },
 settings(){
   panel("Settings",
-  '<label>Voice engine<select id="s_src"><option value="gemini">Gemini natural voices</option><option value="phone">Phone voices</option><option value="piper">Piper voices (beta)</option><option value="kitten">Kitten voices (beta)</option></select></label>'+
+  '<label>Voice engine<select id="s_src"><option value="gemini">Gemini natural voices</option><option value="phone">Phone voices</option><option value="piper">Piper voices (beta)</option></select></label>'+
   '<label>Gemini voice<select id="s_gv">'+GV.map(v=>'<option value="'+v[0]+'">'+v[0]+" ("+v[1]+")</option>").join("")+"</select></label>"+
   '<label>Phone voice<select id="s_pv"></select></label>'+
   '<label>Speaking speed: <span id="s_rv"></span><input type="range" id="s_rate" min="0.6" max="1.3" step="0.05"></label>'+
@@ -546,7 +587,7 @@ settings(){
   '<label>Reply length<select id="s_len"><option value="normal">Normal</option><option value="short">Short (faster)</option></select></label><button class="btn g" data-a="vlib">Open voice library</button><button class="btn g" data-a="prev">Preview voice</button>',
   b=>{
     const pv=b.querySelector("#s_pv");pv.add(new Option("Default",""));
-    const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")).sort((a,c)=>(c.lang==="en-IN")-(a.lang==="en-IN"));
+    const vs=pvList();
     vs.forEach(v=>pv.add(new Option(v.name+" ("+v.lang+")",v.name)));
     const set=(id,k,fn)=>{const e=b.querySelector("#"+id);e.value=S[k];e.onchange=e.oninput=()=>{S[k]=fn?fn(e.value):e.value;save();if(id==="s_rate")b.querySelector("#s_rv").textContent=S.rate;};};
     set("s_src","src");set("s_gv","gv");set("s_pv","pv");set("s_rate","rate",parseFloat);set("s_lv","level");set("s_len","len");
@@ -555,19 +596,17 @@ settings(){
 },
 vtab(t){ACT.vlib(t);},
 vlib(tab){
-  vtab=tab||vtab;
-  const btn=(a,i,t)=>'<button class="mini" data-a="'+a+'" data-i="'+i+'">'+t+"</button>";
+  vtab=tab||vtab;if(vtab==="k")vtab="g";
+  const btn=(a,i,t,on)=>'<button class="mini'+(on?" on":"")+'" data-a="'+a+'" data-i="'+i+'">'+t+"</button>";
   const dl=S.pdl||[];
-  let h='<div class="opts">'+[["g","Gemini"],["p","Phone"],["i","Piper (beta)"],["k","Kitten (beta)"]].map(x=>'<button class="chip'+(vtab===x[0]?" on":"")+'" data-a="vtab" data-i="'+x[0]+'">'+x[1]+"</button>").join("")+"</div>";
+  let h='<div class="opts">'+[["g","Gemini"],["p","Phone (UK)"],["i","Piper (beta)"]].map(x=>'<button class="chip'+(vtab===x[0]?" on":"")+'" data-a="vtab" data-i="'+x[0]+'">'+x[1]+"</button>").join("")+"</div>";
   if(vtab==="g"){
-    h+="<p>Natural Gemini voices. They pause for a while when the free limit is reached, and the app then uses a phone voice.</p>"+GV.map(v=>'<div class="item"><b>'+v[0]+'</b> <span class="t">'+v[1]+(S.gv===v[0]?" - selected":"")+"</span><br>"+btn("gprev",v[0],"Play demo")+btn("guse",v[0],"Use")+"</div>").join("");
+    h+="<p>Natural Gemini voices. They pause for a while when the free limit is reached, and the app then uses a phone voice.</p>"+GV.map(v=>{const sel=S.src==="gemini"&&S.gv===v[0];return '<div class="item'+(sel?" sel":"")+'"><b>'+v[0]+'</b> <span class="t">'+v[1]+"</span><br>"+btn("gprev",v[0],"Play demo")+btn("guse",v[0],sel?"Selected":"Use",sel)+"</div>";}).join("");
   }else if(vtab==="p"){
     const vs=pvList();
-    h+="<p>Voices installed on this phone. Unlimited and instant. You can install more in your phone Settings under Text-to-speech.</p>"+(vs.length?vs.map((v,i)=>'<div class="item"><b>'+esc(v.name)+'</b> <span class="t">'+esc(v.lang)+(S.pv===v.name?" - selected":"")+"</span><br>"+btn("pprev",i,"Play demo")+btn("puse",i,"Use")+"</div>").join(""):"<p>No English voices found yet. Close this and open it again in a moment.</p>");
-  }else if(vtab==="i"){
-    h+="<p>Beta. Each Piper voice downloads once (size shown below) and then works offline. English US and UK only.</p>"+PV.map(v=>'<div class="item"><b>'+v[1]+'</b> <span class="t">'+(v[2]==="f"?"Female":"Male")+" - about "+v[3]+(dl.includes(v[0])?" - downloaded":"")+(S.src==="piper"&&S.pvoice===v[0]?" - in use":"")+"</span><br>"+btn("idemo",v[0],"Play demo")+btn("iuse",v[0],"Use")+(dl.includes(v[0])?btn("idel",v[0],"Delete"):"")+"</div>").join("");
+    h+="<p>UK English voices installed on this phone. Unlimited and instant. You can install more in your phone Settings under Text-to-speech.</p>"+(vs.length?vs.map((v,i)=>{const sel=S.src==="phone"&&S.pv===v.name;return '<div class="item'+(sel?" sel":"")+'"><b>'+esc(v.name)+'</b> <span class="t">'+esc(v.lang)+"</span><br>"+btn("pprev",i,"Play demo")+btn("puse",i,sel?"Selected":"Use",sel)+"</div>";}).join(""):"<p>No UK English voice found yet. Install English (UK) under Text-to-speech in your phone Settings, then open this again.</p>");
   }else{
-    h+="<p>Beta. One small model (about 24 MB) with 8 voices. English only. Fastest, but less natural.</p>"+KT_V.map(v=>'<div class="item"><b>'+v[0]+'</b> <span class="t">'+(v[1]==="f"?"Female":"Male")+(S.src==="kitten"&&S.kvoice===v[0]?" - in use":"")+"</span><br>"+btn("kdemo",v[0],"Play demo")+btn("kuse",v[0],"Use")+"</div>").join("")+(S.kdl?'<button class="btn g" data-a="kclear">Delete downloaded Kitten model</button>':"");
+    h+="<p>Beta. Amy (female) and Ryan (male), each in a fast version (about 20 MB) and a normal version (about 60 MB). Each downloads once and then works offline.</p>"+PV.map(v=>{const sel=S.src==="piper"&&S.pvoice===v[0];return '<div class="item'+(sel?" sel":"")+'"><b>'+v[1]+'</b> <span class="t">'+(v[2]==="f"?"Female":"Male")+" - about "+v[3]+(dl.includes(v[0])?" - downloaded":"")+"</span><br>"+btn("idemo",v[0],"Play demo")+btn("iuse",v[0],sel?"Selected":"Use",sel)+(dl.includes(v[0])?btn("idel",v[0],"Delete"):"")+"</div>";}).join("");
   }
   panel("Voice library",h);
 },
@@ -592,20 +631,6 @@ iuse(id){
 async idel(id){
   try{const T=await piperLib();await T.remove(id);}catch(e){}
   S.pdl=(S.pdl||[]).filter(x=>x!==id);if(S.pvoice===id&&S.src==="piper")S.src="phone";save();ACT.vlib("i");
-},
-kdemo(n){
-  if(!S.kdl&&!confirm("The Kitten model downloads about 24 MB once. Use Wi-Fi. Continue?"))return;
-  spBegin({eng:"kitten",voice:n,demo:1});spPush(DEMO);spEnd();watchDl(()=>S.kdl,"k");
-},
-kuse(n){
-  if(!S.kdl&&!confirm("The Kitten model downloads about 24 MB once. Use Wi-Fi. Continue?"))return;
-  S.kvoice=n;S.src="kitten";save();
-  spBegin({eng:"kitten",voice:n,demo:1});spPush("Voice selected.");spEnd();watchDl(()=>S.kdl,"k");ACT.vlib("k");
-},
-async kclear(){
-  if(!confirm("Delete the downloaded Kitten model from this device?"))return;
-  try{for(const k of await caches.keys())if(/kitten|transformers|huggingface|onnx/i.test(k))await caches.delete(k);}catch(e){}
-  KL=null;KP=null;S.kdl=false;if(S.src==="kitten")S.src="phone";save();ACT.vlib("k");
 },
 prev(){speak("Hello! This is how I sound. Let us practise English together.");},
 backup(){
@@ -633,6 +658,7 @@ $("iskip").onclick=introEnd;
 
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 $("menu").innerHTML=ic("menu");$("modeb").innerHTML=ic("grid")+" Modes";$("live").innerHTML=ic("live");setMic();syncMute();
+if(document.addEventListener){["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});}
 speechSynthesis.getVoices();
 syncLive();render();
 if(!S.intro)introAt(0);
